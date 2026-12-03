@@ -730,7 +730,7 @@ function curTeamNames(){const N={};(S.teams||[]).forEach(t=>{const p=(S.players|
 function viewAbend(){
   const md=S.matchday;
   if(!md||!(S.teams||[]).length)return `<div class="card wide"><h2>${L("Spielabend")}</h2><p class="muted">${L("Sobald die Teams stehen, werden hier alle Spiele des Abends erfasst.")}</p></div>`;
-  const adm=isAdmin(),k=teams().length,g=S.games||[];let h="";
+  const adm=canApprove(),k=teams().length,g=S.games||[];let h="";
   if(adm){
     if(live){
       h+=`<div class="card"><div class="row"><h2>${L("Spiel {n}",{n:g.length+1})}</h2><span class="muted">${L("läuft")}</span></div><div class="board">${[["a","ga"],["b","gb"]].map(([t,s])=>`<div class="side" style="--tc:${tcol(live[t])}"><div class="sname">${tname(live[t])}</div><div class="sgoals">${live[s]}</div><button class="btn goal" data-goal="${s}">+ ${L("Tor")}</button><button class="btn small" data-undo="${s}" ${live[s]?"":"disabled"}>${L("Rückgängig")}</button></div>`).join("")}</div><div class="btns"><button class="btn primary" data-act="saveLive">${L("Spiel speichern")}</button><button class="btn" data-act="cancelLive">${L("Abbrechen")}</button></div></div>`;
@@ -747,7 +747,7 @@ function viewAbend(){
 function viewHistory(){
   const H=S.history||[];
   if(!H.length)return `<div class="card wide"><p class="muted">${L("Noch keine abgeschlossenen Spieltage.")}</p></div>`;
-  const canEd=isAdmin()&&!(S.games||[]).length;
+  const canEd=canApprove()&&!(S.games||[]).length;
   return H.map((m,hi)=>{const T={};m.teams.forEach(t=>(T[t.team_no]=T[t.team_no]||[]).push(esc(t.name)+(t.guest?` (${L("Gast")})`:"")));const k=Math.max(Object.keys(T).length,2);
     const games=m.games.map(x=>({a:x[0],b:x[1],ga:x[2],gb:x[3],id:x[4],k}));const ed=canEd&&hi===0;
     return `<div class="card"><div class="row"><h2>${dShort(m.game_at)}</h2><span class="muted">${L("{n} Spiele",{n:games.length})}</span></div>${standingsHtml(m.games,k,T,"h"+m.id)}<p class="muted" style="font-size:12px;margin:4px 0 0">${L("Auf ein Team tippen, um die Spieler zu sehen.")}</p><details ${ed&&editGame?"open":""}><summary class="muted" style="cursor:pointer">${ed?L("Spiele anzeigen und korrigieren"):L("Spiele und Teams anzeigen")}</summary><div class="gamelist">${gamesHtml(games,ed)}</div><div class="teams" style="margin-top:8px">${Object.keys(T).map(n=>`<div class="team"><b>${ttag(+n)}</b><span class="muted">${T[n].join(", ")}</span></div>`).join("")}</div></details></div>`;}).join("");
